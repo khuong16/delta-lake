@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: cleaned_dim_ob
+    columns:
+      - name: ob_id
+        description: "The unique identifier for the object."
+        tests:
+          - unique
+
+      - name: ob_code
+        description: "The code representing the object."
+
+      - name: ob_type_1_code
+        description: "The first level type code for the object."
+
+      - name: ob_type_2_code
+        description: "The second level type code for the object."
+
+      - name: ob_type_3_code
+        description: "The third level type code for the object."

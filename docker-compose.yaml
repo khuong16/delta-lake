@@ -1,0 +1,145 @@
+services:
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    environment:
+      - MINIO_ROOT_USER=${MINIO_DEFAULT_USER:-minio}
+      - MINIO_ROOT_PASSWORD=${MINIO_DEFAULT_PASSWORD:-minio123}
+      - MINIO_ACCESS_KEY=minio
+      - MINIO_SECRET_KEY=minio123
+    volumes:
+      - ./minio/data:/data
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - delta-lake-network
+
+  postgres:
+    hostname: postgres
+    container_name: postgres
+    image: postgres:14.15-alpine
+    ports:
+      - ${POSTGRES_PORT:-5439}:5432
+    environment:
+      POSTGRES_USER: ${POSTGRES_DEFAULT_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_DEFAULT_PASSWORD:-admin}
+      POSTGRES_DB: postgres
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_DEFAULT_USER:-admin}", "-d", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    networks:
+      - delta-lake-network
+
+  hive-metastore:
+    build: ./hive-metastore/
+    container_name: hive-metastore
+    volumes:
+      - ./hive-metastore/hive-site.xml:/opt/hive/conf/hive-site.xml:ro
+    ports:
+      - "9083:9083"
+    networks:
+      - delta-lake-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  spark-master:
+    build: ./spark/
+    container_name: spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_LOCAL_IP=spark-master
+    volumes:
+      - ./spark/spark-defaults.conf:/opt/bitnami/spark/conf/spark-defaults.conf
+      - ./spark/hive-site.xml:/opt/bitnami/spark/conf/hive-site.xml
+    ports:
+      - "7077:7077"
+      - "9080:8080"
+    networks:
+      - delta-lake-network
+    depends_on:
+      - minio
+      - hive-metastore
+
+  spark-worker-1:
+    image: bitnami/spark:3.5.2
+    container_name: spark-worker-1
+    env_file:
+      - ./spark/.env-worker
+    ports:
+      - "9081:8081"
+    networks:
+      - delta-lake-network
+    depends_on:
+      - spark-master
+
+  spark-worker-2:
+    image: bitnami/spark:3.5.2
+    container_name: spark-worker-2
+    env_file:
+      - ./spark/.env-worker
+    ports:
+      - "9082:8081"
+    networks:
+      - delta-lake-network
+    depends_on:
+      - spark-master
+
+  kyuubi:
+    image: apache/kyuubi:1.10.0-spark
+    container_name: kyuubi
+    volumes:
+      - ./kyuubi/kyuubi-defaults.conf:/opt/kyuubi/conf/kyuubi-defaults.conf
+    ports:
+      - "10009:10009"
+      - "10099:10099"
+    networks:
+      - delta-lake-network
+    depends_on:
+      - spark-master
+
+  trino:
+    container_name: trino
+    image: trinodb/trino
+    ports:
+      - "9090:8080"
+    volumes:
+      - ./trino/catalog:/etc/trino/catalog
+    networks:
+      - delta-lake-network
+
+  jupyter:
+    build: ./jupyter/
+    container_name: jupyter
+    volumes:
+      - ./jupyter/spark-defaults.conf:/opt/bitnami/spark/conf/spark-defaults.conf
+      - ./jupyter/notebooks:/opt/workspace
+    ports: 
+      - "8888:8888"
+    networks:
+      - delta-lake-network
+
+  dbt:
+    container_name: dbt
+    build: ./dbt/
+    volumes:
+      - ./dbt/projects:/root/dbt/projects
+      - ./dbt/.dbt:/root/.dbt
+    working_dir: /root/dbt
+    command: tail -f /dev/null
+    networks:
+      - delta-lake-network
+
+networks:
+  delta-lake-network:
+    driver: bridge
+    name: delta-lake-network

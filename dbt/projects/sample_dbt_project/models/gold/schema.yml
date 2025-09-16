@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: aggregated_op_data
+    description: "Aggregated and processed data, ready for reporting and business analysis"
+    columns:
+      - name: 注文番号  # order_code
+        description: "The order code"
+        tests:
+          - not_null
+          - unique
+      - name: 席種コード  # seat_type_code
+        description: "The seat type code"
+        tests:
+          - not_null
+      - name: total_option_price
+        description: "The total price of all options for the order"
+        tests:
+          - not_null
+      - name: total_order_count
+        description: "The total number of orders"
+        tests:
+          - not_null
+      - name: first_order_datetime
+        description: "The datetime of the first order"
+        tests:
+          - not_null
+      - name: last_order_datetime
+        description: "The datetime of the last order"
+        tests:
+          - not_null

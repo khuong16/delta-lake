@@ -1,0 +1,9 @@
+delta_lake:
+  outputs:
+    dev:
+      host: kyuubi
+      method: thrift
+      port: 10009
+      type: spark
+      schema: silver
+  target: dev

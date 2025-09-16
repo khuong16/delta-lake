@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: cleaned_op_data
+    description: "Cleaned and standardized data from the Bronze layer"
+    columns:
+      - name: 注文番号  # order_code
+        description: "The order code"
+        tests:
+          - not_null
+          - unique
+      - name: 席種コード  # seat_type_code
+        description: "The seat type code"
+        tests:
+          - not_null
+      - name: t_ticket_order_detail_id
+        description: "The ticket order detail ID"
+        tests:
+          - not_null
+      - name: オプション種別  # option_type
+        description: "The type of option"
+        tests:
+          - not_null
+      - name: オプション価格  # option_price
+        description: "The price of the option"
+        tests:
+          - not_null
+      - name: 注文日時  # order_datetime
+        description: "The order date and time"
+        tests:
+          - not_null
+      - name: div_discount_type
+        description: "The type of discount applied to the order"
+      - name: status
+        description: "The status of the order"
+      - name: is_internal_seat_type
+        description: "Whether the seat is an internal seat type"
+      - name: is_seat_hidden
+        description: "Whether the seat is hidden"
+      - name: m_season_seat_id
+        description: "The season seat ID"
+      - name: m_game_id
+        description: "The game ID (if applicable)"

@@ -1,0 +1,23 @@
+minio/data/*
+postgres/data/*
+
+# airflow
+airflow/logs/*
+
+__pycache__/
+
+# dbt project
+dbt/projects/*/target/
+dbt/projects/*/dbt_packages/
+dbt/projects/*/logs/
+dbt/*/.user.yml
+dbt/*/profiles.yml
+dbt/projects/*/README.md
+
+# env
+.env
+airflow/airflow/logs/
+
+# jupyter
+.ipynb_checkpoints/
+jupyter/notebooks/

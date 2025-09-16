@@ -1,0 +1,83 @@
+version: 2
+
+sources:
+  - name: tri_schema  
+    description: "Schema containing ticket order details data"
+    tables:
+      - name: t_ticket_order_details_options
+        description: "Table containing the ticket order details options"
+      - name: t_ticket_order_details
+        description: "Table containing the ticket order details"
+      - name: t_ticket_orders
+        description: "Table containing the ticket orders"
+      - name: d_tickets
+        description: "Table containing tickets data"
+      - name: d_ticket_details
+        description: "Table containing ticket details"
+
+models:
+  - name: op_raw_data
+    description: "This table contains detailed information about orders and tickets from multiple related tables."
+    columns:
+      - name: order_id
+        description: "The unique identifier for the order"
+        tests:
+          - not_null  
+          - unique    
+
+      - name: ticket_order_detail_id
+        description: "The unique identifier for the ticket order detail"
+        tests:
+          - not_null  
+
+      - name: option_type
+        description: "The type of option selected for the ticket"
+        tests:
+          - not_null  
+
+      - name: price
+        description: "The price of the ticket"
+        tests:
+          - not_null  
+
+      - name: order_datetime
+        description: "The date and time when the order was placed"
+        tests:
+          - not_null  
+
+      - name: div_discount_type
+        description: "The type of discount applied to the order"
+       
+      - name: status
+        description: "The current status of the order"
+       
+      - name: order_code
+        description: "The unique code assigned to the order"
+       
+      - name: id  
+        description: "The unique identifier for the ticket detail"
+
+      - name: is_internal_seat_type
+        description: "Indicates whether the seat type is internal or not"
+        tests:
+          - not_null  
+
+      - name: is_seat_hidden
+        description: "Indicates whether the seat is hidden"
+        tests:
+          - not_null  
+
+      - name: m_season_seat_id
+        description: "The ID for the season-specific seat"
+        tests:
+          - not_null  
+
+      - name: m_game_id
+        description: "The ID for the associated game"
+        tests:
+          - not_null  
+
+      - name: m_seat_type_id
+        description: "The ID for the type of seat"
+        tests:
+          - not_null  

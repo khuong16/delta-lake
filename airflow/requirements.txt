@@ -1,0 +1,9 @@
+airflow-dbt
+
+opentelemetry-proto==1.29.0
+
+dbt-core==1.9.1
+dbt-spark[pyHive]==1.9.0
+dbt-postgres==1.9.0
+
+astronomer-cosmos
